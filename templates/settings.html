@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}AmoCRM Webhook - Настройки{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>Настройки интеграции</h2>
+    </div>
+    <div class="card-body">
+        <form method="post" action="/settings">
+            <h3>Настройки AmoCRM</h3>
+            <div class="form-group">
+                <label for="client_id">Client ID:</label>
+                <input type="text" id="client_id" name="client_id" value="{{ settings.client_id }}" required>
+            </div>
+            <div class="form-group">
+                <label for="client_secret">Client Secret:</label>
+                <input type="text" id="client_secret" name="client_secret" value="{{ settings.client_secret }}" required>
+            </div>
+            <div class="form-group">
+                <label for="subdomain">Поддомен:</label>
+                <input type="text" id="subdomain" name="subdomain" value="{{ settings.subdomain }}" required>
+                <small>Например: вашдомен (без .amocrm.ru)</small>
+            </div>
+            <div class="form-group">
+                <label for="redirect_url">Redirect URL:</label>
+                <input type="text" id="redirect_url" name="redirect_url" value="{{ settings.redirect_url }}" required>
+            </div>
+            <div class="form-group">
+                <label for="integration_name">Название интеграции:</label>
+                <input type="text" id="integration_name" name="integration_name" value="{{ settings.integration_name }}" required>
+            </div>
+
+            <h3>Настройки полей AmoCRM</h3>
+            <div class="form-group">
+                <label for="fio_field_id">ID поля с ФИО:</label>
+                <input type="text" id="fio_field_id" name="fio_field_id" value="{{ settings.fio_field_id }}" required>
+            </div>
+            <div class="form-group">
+                <label for="file_field_id">ID поля для файла:</label>
+                <input type="text" id="file_field_id" name="file_field_id" value="{{ settings.file_field_id }}">
+                <small>Оставьте пустым, если не хотите прикреплять к полю</small>
+            </div>
+
+            <h3>Настройки Gramotodel</h3>
+            <div class="form-group">
+                <label for="gramotodel_token">Токен Gramotodel:</label>
+                <input type="text" id="gramotodel_token" name="gramotodel_token" value="{{ settings.gramotodel_token }}" required>
+            </div>
+            <div class="form-group">
+                <label for="doc_id">ID шаблона документа:</label>
+                <input type="text" id="doc_id" name="doc_id" value="{{ settings.doc_id }}" required>
+            </div>
+
+            <h3>Настройки администратора</h3>
+            <div class="form-group">
+                <label for="admin_username">Имя пользователя:</label>
+                <input type="text" id="admin_username" name="admin_username" value="{{ settings.admin_username }}">
+                <small>По умолчанию: admin</small>
+            </div>
+            <div class="form-group">
+                <label for="admin_password">Пароль:</label>
+                <input type="password" id="admin_password" name="admin_password" value="{{ settings.admin_password }}">
+                <small>Оставьте пустым, чтобы сохранить текущий пароль</small>
+            </div>
+            <div class="alert alert-warning">
+                <p><strong>Внимание!</strong> После изменения учетных данных администратора необходимо будет повторно войти в систему.</p>
+            </div>
+
+            <div style="margin-top: 20px;">
+                <button type="submit" class="btn">Сохранить настройки</button>
+                <a href="/" class="btn btn-secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %} 

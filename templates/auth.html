@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}AmoCRM Webhook - Авторизация{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>Авторизация в AmoCRM</h2>
+    </div>
+    <div class="card-body">
+        <p>
+            Для работы интеграции необходимо получить код авторизации от AmoCRM. Следуйте инструкциям ниже:
+        </p>
+        
+        <ol>
+            <li>Перейдите в <a href="{{ auth_url }}" target="_blank">AmoCRM для авторизации</a></li>
+            <li>Предоставьте доступ интеграции</li>
+            <li>Скопируйте код авторизации из URL (параметр code=)</li>
+            <li>Вставьте код в форму ниже</li>
+        </ol>
+        
+        <form method="post" action="/auth">
+            <div class="form-group">
+                <label for="authorization_code">Код авторизации:</label>
+                <input type="text" id="authorization_code" name="authorization_code" placeholder="Вставьте код авторизации здесь..." required>
+            </div>
+            
+            <div style="margin-top: 20px;">
+                <button type="submit" class="btn">Подтвердить</button>
+                <a href="/" class="btn btn-secondary">Отмена</a>
+            </div>
+        </form>
+        
+        <div style="margin-top: 30px;">
+            <h3>Текущий статус авторизации</h3>
+            <table>
+                <tr>
+                    <th>Параметр</th>
+                    <th>Значение</th>
+                </tr>
+                <tr>
+                    <td>Токен доступа</td>
+                    <td>
+                        {% if amo_connection.token %}
+                            <span style="color: green;">✓ Получен</span>
+                        {% else %}
+                            <span style="color: red;">✗ Отсутствует</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <td>Refresh токен</td>
+                    <td>
+                        {% if amo_connection.refresh_token %}
+                            <span style="color: green;">✓ Получен</span>
+                        {% else %}
+                            <span style="color: red;">✗ Отсутствует</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <td>Срок действия</td>
+                    <td>
+                        {% if amo_connection.expires_at %}
+                            {{ amo_connection.expires_at }}
+                            {% if amo_connection.token_valid %}
+                                <span style="color: green;">(действителен)</span>
+                            {% else %}
+                                <span style="color: red;">(истек)</span>
+                            {% endif %}
+                        {% else %}
+                            <span style="color: red;">✗ Не определен</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,396 @@
+{% extends "base.html" %}
+
+{% block title %}AmoCRM Webhook - Главная страница{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="dashboard-header">
+        <h2>Панель управления</h2>
+        <p class="dashboard-description">
+            Интерактивная панель мониторинга и управления интеграцией AmoCRM для создания и прикрепления сертификатов
+        </p>
+    </div>
+    
+    <div class="dashboard-stats">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 12V8H6a2 2 0 0 1-2-2V6c0-1.1.9-2 2-2h14v4"></path>
+                    <path d="M4 6v12c0 1.1.9 2 2 2h14v-4"></path>
+                    <path d="M18 12a2 2 0 0 0 0 4h4v-4h-4z"></path>
+                </svg>
+            </div>
+            <h3>Соединение с AmoCRM</h3>
+            <div class="value">
+                {% if amo_connection.status %}
+                    <span class="status-indicator status-success">Активно</span>
+                {% else %}
+                    <span class="status-indicator status-error">Неактивно</span>
+                {% endif %}
+            </div>
+            <div class="stat-details">
+                <p>{{ amo_connection.subdomain }}.amocrm.ru</p>
+                <div class="progress-bar">
+                    <div class="progress-fill {% if amo_connection.status %}progress-fill-100{% else %}progress-fill-0{% endif %}"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+            </div>
+            <h3>Токен доступа</h3>
+            <div class="value">
+                {% if amo_connection.token_valid %}
+                    <span class="status-indicator status-success">Действителен</span>
+                {% else %}
+                    <span class="status-indicator status-error">Требуется обновление</span>
+                {% endif %}
+            </div>
+            <div class="stat-details">
+                <p>{% if amo_connection.expires_at %}Истекает: {{ amo_connection.expires_at }}{% else %}Нет данных{% endif %}</p>
+                <div class="progress-bar">
+                    <div class="progress-fill {% if amo_connection.token_valid %}progress-fill-100{% else %}progress-fill-30{% endif %}"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+            </div>
+            <h3>Gramotodel API</h3>
+            <div class="value">
+                {% if gramotodel.status %}
+                    <span class="status-indicator status-success">Подключен</span>
+                {% else %}
+                    <span class="status-indicator status-error">Не настроен</span>
+                {% endif %}
+            </div>
+            <div class="stat-details">
+                <p>Сервис для создания сертификатов</p>
+                <div class="progress-bar">
+                    <div class="progress-fill {% if gramotodel.status %}progress-fill-100{% else %}progress-fill-0{% endif %}"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="dashboard-section">
+        <div class="card">
+            <div class="card-header">
+                <h3>Последние операции</h3>
+                <span class="badge">Активность системы</span>
+            </div>
+            <div class="card-body">
+                {% if operations %}
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Дата</th>
+                                    <th>Тип операции</th>
+                                    <th>Статус</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for op in operations %}
+                                <tr>
+                                    <td>{{ op.date }}</td>
+                                    <td>{{ op.type }}</td>
+                                    <td>
+                                        {% if op.status == 'success' %}
+                                            <span class="status-indicator status-success">Успешно</span>
+                                        {% else %}
+                                            <span class="status-indicator status-error">Ошибка</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                        <p>Операции не найдены</p>
+                        <span class="empty-state-hint">Данные появятся после выполнения первых операций</span>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="dashboard-section">
+        <div class="card">
+            <div class="card-header">
+                <h3>Быстрые действия</h3>
+                <span class="badge">Управление</span>
+            </div>
+            <div class="card-body">
+                <div class="quick-actions">
+                    <a href="/settings" class="action-card">
+                        <div class="action-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="3"></circle>
+                                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                            </svg>
+                        </div>
+                        <div class="action-content">
+                            <h4>Настройки системы</h4>
+                            <p>Настройка интеграции с AmoCRM и параметров системы</p>
+                        </div>
+                    </a>
+                    
+                    <a href="/auth" class="action-card">
+                        <div class="action-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                                <polyline points="10 17 15 12 10 7"></polyline>
+                                <line x1="15" y1="12" x2="3" y2="12"></line>
+                            </svg>
+                        </div>
+                        <div class="action-content">
+                            <h4>Авторизация AmoCRM</h4>
+                            <p>Получение и обновление токенов доступа к API</p>
+                        </div>
+                    </a>
+                    
+                    <a href="/docs" class="action-card">
+                        <div class="action-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                            </svg>
+                        </div>
+                        <div class="action-content">
+                            <h4>API Документация</h4>
+                            <p>Просмотр документации по API и методам интеграции</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard {
+        animation: fadeIn 0.5s ease-in-out;
+    }
+    
+    .dashboard-header {
+        margin-bottom: 2.5rem;
+    }
+    
+    .dashboard-description {
+        color: var(--text-muted);
+        max-width: 800px;
+        font-size: 1.05rem;
+    }
+    
+    .dashboard-section {
+        margin-bottom: 0;
+    }
+    
+    .stat-card {
+        padding: 1.75rem;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .stat-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background-color: rgba(67, 97, 238, 0.1);
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+    }
+    
+    .stat-card:nth-child(2) .stat-icon {
+        background-color: rgba(16, 185, 129, 0.1);
+        color: var(--success-color);
+    }
+    
+    .stat-card:nth-child(3) .stat-icon {
+        background-color: rgba(255, 107, 107, 0.1);
+        color: var(--secondary-color);
+    }
+    
+    .stat-details {
+        margin-top: 0.75rem;
+        color: var(--text-muted);
+    }
+    
+    .progress-bar {
+        width: 100%;
+        height: 6px;
+        background-color: rgba(0, 0, 0, 0.05);
+        border-radius: 3px;
+        overflow: hidden;
+        margin-top: 0.75rem;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background: var(--primary-gradient);
+        border-radius: 3px;
+        transition: width 1s ease-in-out;
+    }
+    
+    .progress-fill-0 {
+        width: 0%;
+    }
+    
+    .progress-fill-30 {
+        width: 30%;
+    }
+    
+    .progress-fill-100 {
+        width: 100%;
+    }
+    
+    .stat-card:nth-child(2) .progress-fill {
+        background: var(--success-gradient);
+    }
+    
+    .stat-card:nth-child(3) .progress-fill {
+        background: var(--secondary-gradient);
+    }
+    
+    .table-responsive {
+        overflow-x: auto;
+    }
+    
+    .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 3.5rem 1rem;
+        color: var(--text-muted);
+    }
+    
+    .empty-state svg {
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+    
+    .empty-state-hint {
+        font-size: 0.875rem;
+        margin-top: 0.5rem;
+        opacity: 0.7;
+    }
+    
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.25rem 0.75rem;
+        border-radius: 2rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        background-color: rgba(67, 97, 238, 0.1);
+        color: var(--primary-color);
+    }
+    
+    .action-card {
+        display: flex;
+        align-items: flex-start;
+        padding: 1.5rem;
+        border-radius: var(--radius);
+        border: 1px solid var(--border-color);
+        background-color: var(--card-bg);
+        transition: all 0.3s ease;
+        text-decoration: none;
+        color: var(--text-color);
+        gap: 1rem;
+    }
+    
+    .action-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-lg);
+        border-color: rgba(67, 97, 238, 0.3);
+        text-decoration: none;
+    }
+    
+    .action-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background-color: rgba(67, 97, 238, 0.1);
+        color: var(--primary-color);
+        flex-shrink: 0;
+    }
+    
+    .action-content {
+        flex: 1;
+    }
+    
+    .action-content h4 {
+        margin-top: 0;
+        margin-bottom: 0.5rem;
+        font-size: 1.1rem;
+    }
+    
+    .action-content p {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+    }
+    
+    .quick-actions .action-card:nth-child(2) .action-icon {
+        background-color: rgba(255, 107, 107, 0.1);
+        color: var(--secondary-color);
+    }
+    
+    .quick-actions .action-card:nth-child(3) .action-icon {
+        background-color: rgba(16, 185, 129, 0.1);
+        color: var(--success-color);
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    @media (max-width: 768px) {
+        .quick-actions {
+            grid-template-columns: 1fr;
+        }
+        
+        .action-card {
+            padding: 1.25rem;
+        }
+    }
+</style>
+{% endblock %} 
