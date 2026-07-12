@@ -1,0 +1,22 @@
+[project]
+name = "amocrm-certificates"
+version = "3.0.0"
+description = "Интеграция AmoCRM: генерация и прикрепление сертификатов к сделкам"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "A", "C4", "T20"]
+ignore = ["B008"]  # Depends(...) в дефолтах параметров — идиома FastAPI
+
+[tool.ruff.lint.per-file-ignores]
+# `next` — имя query/form-параметра, которое ожидают шаблоны и редиректы
+"app/api/auth.py" = ["A002"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+filterwarnings = ["ignore::DeprecationWarning"]
